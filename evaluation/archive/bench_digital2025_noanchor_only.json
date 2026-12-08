@@ -1,0 +1,187 @@
+{
+  "label": "digital2025_noanchor_only",
+  "config": {
+    "top_k": 3,
+    "CONSENSUS_PROTECT": "1",
+    "CONSENSUS_TOP_N": "2",
+    "ANCHOR_SKIP_ADJACENT": "1",
+    "RERANK_CONFIDENT_SCORE": "2.0",
+    "RERANK_CONFIDENT_MARGIN": "",
+    "pdf": "信通院-中国数字经济发展研究报告2025.pdf",
+    "qa": "qa_digital2025.json",
+    "BM25_ANCHOR_SCORE": "999"
+  },
+  "n": 50,
+  "hit_at_1": 31,
+  "hit_at_1_rate": 0.62,
+  "hit_at_2": 39,
+  "hit_at_2_rate": 0.78,
+  "hit_at_3": 39,
+  "hit_at_3_rate": 0.78,
+  "mrr": 0.7,
+  "gate_on": 48,
+  "gate_on_rate": 0.96,
+  "elapsed_s": 52.1,
+  "failures_by_type": {
+    "实体类": 2,
+    "数值类": 2,
+    "概览类": 6,
+    "阶段类": 1
+  },
+  "total_by_type": {
+    "实体类": 12,
+    "数值类": 17,
+    "概览类": 14,
+    "阶段类": 7
+  },
+  "score_stats": {
+    "top_min": 4.0217,
+    "top_median": 7.7521,
+    "margin_min": 0.0013,
+    "margin_p25": 0.0691,
+    "margin_median": 0.2385,
+    "margin_p75": 0.3923,
+    "margin_max": 1.6907
+  },
+  "failures": [
+    {
+      "id": "E01",
+      "type": "实体类",
+      "gold_pages": [
+        1
+      ],
+      "returned_pages": [
+        4,
+        40,
+        46
+      ]
+    },
+    {
+      "id": "E10",
+      "type": "实体类",
+      "gold_pages": [
+        31
+      ],
+      "returned_pages": [
+        23,
+        24,
+        9
+      ]
+    },
+    {
+      "id": "N01",
+      "type": "数值类",
+      "gold_pages": [
+        8,
+        9
+      ],
+      "returned_pages": [
+        3,
+        36,
+        11
+      ]
+    },
+    {
+      "id": "N02",
+      "type": "数值类",
+      "gold_pages": [
+        9
+      ],
+      "returned_pages": [
+        3,
+        10,
+        36
+      ]
+    },
+    {
+      "id": "O01",
+      "type": "概览类",
+      "gold_pages": [
+        5
+      ],
+      "returned_pages": [
+        40,
+        4,
+        2
+      ]
+    },
+    {
+      "id": "O03",
+      "type": "概览类",
+      "gold_pages": [
+        22
+      ],
+      "returned_pages": [
+        54,
+        7,
+        4
+      ]
+    },
+    {
+      "id": "O05",
+      "type": "概览类",
+      "gold_pages": [
+        27
+      ],
+      "returned_pages": [
+        4,
+        40,
+        45
+      ]
+    },
+    {
+      "id": "O06",
+      "type": "概览类",
+      "gold_pages": [
+        50
+      ],
+      "returned_pages": [
+        4,
+        5,
+        8
+      ]
+    },
+    {
+      "id": "O07",
+      "type": "概览类",
+      "gold_pages": [
+        42,
+        43,
+        44
+      ],
+      "returned_pages": [
+        41,
+        7,
+        40
+      ]
+    },
+    {
+      "id": "O09",
+      "type": "概览类",
+      "gold_pages": [
+        3
+      ],
+      "returned_pages": [
+        4,
+        7,
+        40
+      ]
+    },
+    {
+      "id": "S03",
+      "type": "阶段类",
+      "gold_pages": [
+        30
+      ],
+      "returned_pages": [
+        33,
+        4,
+        7
+      ]
+    }
+  ],
+  "index": {
+    "chunks": 59,
+    "dir": "D:\\1008\\Enterprise-Agentic-RAG-Platform\\working\\_idx\\4784539c"
+  }
+}

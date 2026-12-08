@@ -1,0 +1,133 @@
+{
+  "label": "A_B",
+  "config": {
+    "top_k": 3,
+    "CONSENSUS_PROTECT": "1",
+    "CONSENSUS_TOP_N": "2",
+    "ANCHOR_SKIP_ADJACENT": "1",
+    "RERANK_CONFIDENT_SCORE": "2.0",
+    "RERANK_CONFIDENT_MARGIN": ""
+  },
+  "n": 50,
+  "hit_at_1": 39,
+  "hit_at_1_rate": 0.78,
+  "hit_at_3": 42,
+  "hit_at_3_rate": 0.84,
+  "mrr": 0.81,
+  "elapsed_s": 64.1,
+  "failures_by_type": {
+    "实体类": 1,
+    "概览类": 5,
+    "阶段类": 2
+  },
+  "total_by_type": {
+    "实体类": 12,
+    "数值类": 17,
+    "概览类": 14,
+    "阶段类": 7
+  },
+  "failures": [
+    {
+      "id": "E01",
+      "type": "实体类",
+      "gold_pages": [
+        1
+      ],
+      "returned_pages": [
+        4,
+        35,
+        47
+      ]
+    },
+    {
+      "id": "O01",
+      "type": "概览类",
+      "gold_pages": [
+        46
+      ],
+      "returned_pages": [
+        4,
+        47,
+        34
+      ]
+    },
+    {
+      "id": "O02",
+      "type": "概览类",
+      "gold_pages": [
+        7
+      ],
+      "returned_pages": [
+        4,
+        47,
+        35
+      ]
+    },
+    {
+      "id": "O05",
+      "type": "概览类",
+      "gold_pages": [
+        7,
+        8,
+        9,
+        10
+      ],
+      "returned_pages": [
+        5,
+        4,
+        35
+      ]
+    },
+    {
+      "id": "O06",
+      "type": "概览类",
+      "gold_pages": [
+        29,
+        30,
+        31
+      ],
+      "returned_pages": [
+        4,
+        35,
+        32
+      ]
+    },
+    {
+      "id": "O11",
+      "type": "概览类",
+      "gold_pages": [
+        40,
+        41
+      ],
+      "returned_pages": [
+        6,
+        4,
+        42
+      ]
+    },
+    {
+      "id": "S04",
+      "type": "阶段类",
+      "gold_pages": [
+        44
+      ],
+      "returned_pages": [
+        4,
+        32,
+        22
+      ]
+    },
+    {
+      "id": "S07",
+      "type": "阶段类",
+      "gold_pages": [
+        28
+      ],
+      "returned_pages": [
+        4,
+        3,
+        7
+      ]
+    }
+  ]
+}

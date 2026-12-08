@@ -1,0 +1,414 @@
+{
+  "label": "digital2025_noanchor",
+  "config": {
+    "top_k": 3,
+    "CONSENSUS_PROTECT": "0",
+    "CONSENSUS_TOP_N": "2",
+    "ANCHOR_SKIP_ADJACENT": "0",
+    "RERANK_CONFIDENT_SCORE": "2.0",
+    "RERANK_CONFIDENT_MARGIN": "",
+    "pdf": "信通院-中国数字经济发展研究报告2025.pdf",
+    "qa": "qa_digital2025.json",
+    "BM25_ANCHOR_SCORE": "999"
+  },
+  "n": 50,
+  "hit_at_1": 8,
+  "hit_at_1_rate": 0.16,
+  "hit_at_2": 15,
+  "hit_at_2_rate": 0.3,
+  "hit_at_3": 20,
+  "hit_at_3_rate": 0.4,
+  "mrr": 0.2633,
+  "gate_on": 27,
+  "gate_on_rate": 0.54,
+  "elapsed_s": 53.1,
+  "failures_by_type": {
+    "实体类": 5,
+    "数值类": 11,
+    "概览类": 10,
+    "阶段类": 4
+  },
+  "total_by_type": {
+    "实体类": 12,
+    "数值类": 17,
+    "概览类": 14,
+    "阶段类": 7
+  },
+  "score_stats": {
+    "top_min": 4.0217,
+    "top_median": 7.7521,
+    "margin_min": 0.0013,
+    "margin_p25": 0.0644,
+    "margin_median": 0.1653,
+    "margin_p75": 0.3623,
+    "margin_max": 1.1774
+  },
+  "failures": [
+    {
+      "id": "E01",
+      "type": "实体类",
+      "gold_pages": [
+        1
+      ],
+      "returned_pages": [
+        4,
+        40,
+        46
+      ]
+    },
+    {
+      "id": "E02",
+      "type": "实体类",
+      "gold_pages": [
+        24
+      ],
+      "returned_pages": [
+        11,
+        26,
+        32
+      ]
+    },
+    {
+      "id": "E04",
+      "type": "实体类",
+      "gold_pages": [
+        27
+      ],
+      "returned_pages": [
+        54,
+        24,
+        14
+      ]
+    },
+    {
+      "id": "E06",
+      "type": "实体类",
+      "gold_pages": [
+        25
+      ],
+      "returned_pages": [
+        22,
+        54,
+        51
+      ]
+    },
+    {
+      "id": "E10",
+      "type": "实体类",
+      "gold_pages": [
+        31
+      ],
+      "returned_pages": [
+        24,
+        9,
+        23
+      ]
+    },
+    {
+      "id": "N01",
+      "type": "数值类",
+      "gold_pages": [
+        8,
+        9
+      ],
+      "returned_pages": [
+        36,
+        11,
+        10
+      ]
+    },
+    {
+      "id": "N03",
+      "type": "数值类",
+      "gold_pages": [
+        34
+      ],
+      "returned_pages": [
+        36,
+        42,
+        10
+      ]
+    },
+    {
+      "id": "N06",
+      "type": "数值类",
+      "gold_pages": [
+        13
+      ],
+      "returned_pages": [
+        40,
+        16,
+        18
+      ]
+    },
+    {
+      "id": "N07",
+      "type": "数值类",
+      "gold_pages": [
+        13
+      ],
+      "returned_pages": [
+        36,
+        11,
+        16
+      ]
+    },
+    {
+      "id": "N08",
+      "type": "数值类",
+      "gold_pages": [
+        14
+      ],
+      "returned_pages": [
+        16,
+        18,
+        11
+      ]
+    },
+    {
+      "id": "N09",
+      "type": "数值类",
+      "gold_pages": [
+        15
+      ],
+      "returned_pages": [
+        11,
+        36,
+        10
+      ]
+    },
+    {
+      "id": "N11",
+      "type": "数值类",
+      "gold_pages": [
+        18
+      ],
+      "returned_pages": [
+        11,
+        10,
+        16
+      ]
+    },
+    {
+      "id": "N12",
+      "type": "数值类",
+      "gold_pages": [
+        18
+      ],
+      "returned_pages": [
+        35,
+        22,
+        53
+      ]
+    },
+    {
+      "id": "N13",
+      "type": "数值类",
+      "gold_pages": [
+        23
+      ],
+      "returned_pages": [
+        16,
+        18,
+        15
+      ]
+    },
+    {
+      "id": "N14",
+      "type": "数值类",
+      "gold_pages": [
+        25
+      ],
+      "returned_pages": [
+        36,
+        10,
+        11
+      ]
+    },
+    {
+      "id": "N17",
+      "type": "数值类",
+      "gold_pages": [
+        39
+      ],
+      "returned_pages": [
+        40,
+        42,
+        7
+      ]
+    },
+    {
+      "id": "O01",
+      "type": "概览类",
+      "gold_pages": [
+        5
+      ],
+      "returned_pages": [
+        40,
+        4,
+        2
+      ]
+    },
+    {
+      "id": "O03",
+      "type": "概览类",
+      "gold_pages": [
+        22
+      ],
+      "returned_pages": [
+        7,
+        4,
+        40
+      ]
+    },
+    {
+      "id": "O04",
+      "type": "概览类",
+      "gold_pages": [
+        26
+      ],
+      "returned_pages": [
+        4,
+        3,
+        14
+      ]
+    },
+    {
+      "id": "O05",
+      "type": "概览类",
+      "gold_pages": [
+        27
+      ],
+      "returned_pages": [
+        4,
+        40,
+        45
+      ]
+    },
+    {
+      "id": "O06",
+      "type": "概览类",
+      "gold_pages": [
+        50
+      ],
+      "returned_pages": [
+        4,
+        8,
+        51
+      ]
+    },
+    {
+      "id": "O08",
+      "type": "概览类",
+      "gold_pages": [
+        38
+      ],
+      "returned_pages": [
+        9,
+        7,
+        42
+      ]
+    },
+    {
+      "id": "O09",
+      "type": "概览类",
+      "gold_pages": [
+        3
+      ],
+      "returned_pages": [
+        4,
+        7,
+        40
+      ]
+    },
+    {
+      "id": "O12",
+      "type": "概览类",
+      "gold_pages": [
+        24
+      ],
+      "returned_pages": [
+        4,
+        11,
+        3
+      ]
+    },
+    {
+      "id": "O13",
+      "type": "概览类",
+      "gold_pages": [
+        31
+      ],
+      "returned_pages": [
+        7,
+        4,
+        32
+      ]
+    },
+    {
+      "id": "O14",
+      "type": "概览类",
+      "gold_pages": [
+        22
+      ],
+      "returned_pages": [
+        4,
+        14,
+        30
+      ]
+    },
+    {
+      "id": "S02",
+      "type": "阶段类",
+      "gold_pages": [
+        34,
+        35
+      ],
+      "returned_pages": [
+        36,
+        38,
+        37
+      ]
+    },
+    {
+      "id": "S03",
+      "type": "阶段类",
+      "gold_pages": [
+        30
+      ],
+      "returned_pages": [
+        4,
+        7,
+        33
+      ]
+    },
+    {
+      "id": "S04",
+      "type": "阶段类",
+      "gold_pages": [
+        19
+      ],
+      "returned_pages": [
+        4,
+        7,
+        8
+      ]
+    },
+    {
+      "id": "S05",
+      "type": "阶段类",
+      "gold_pages": [
+        45
+      ],
+      "returned_pages": [
+        44,
+        42,
+        41
+      ]
+    }
+  ],
+  "index": {
+    "chunks": 59,
+    "dir": "D:\\1008\\Enterprise-Agentic-RAG-Platform\\working\\_idx\\4784539c"
+  }
+}

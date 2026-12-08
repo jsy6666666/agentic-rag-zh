@@ -1,0 +1,135 @@
+{
+  "label": "v2x2025_c400",
+  "config": {
+    "top_k": 3,
+    "CONSENSUS_PROTECT": "1",
+    "CONSENSUS_TOP_N": "2",
+    "ANCHOR_SKIP_ADJACENT": "1",
+    "RERANK_CONFIDENT_SCORE": "2.0",
+    "RERANK_CONFIDENT_MARGIN": "",
+    "pdf": "信通院-智能网联汽车车联网蓝皮书2025.pdf",
+    "qa": "qa_v2x2025.json",
+    "BM25_ANCHOR_SCORE": "2.0"
+  },
+  "n": 50,
+  "hit_at_1": 40,
+  "hit_at_1_rate": 0.8,
+  "hit_at_2": 43,
+  "hit_at_2_rate": 0.86,
+  "hit_at_3": 43,
+  "hit_at_3_rate": 0.86,
+  "mrr": 0.83,
+  "gate_on": 49,
+  "gate_on_rate": 0.98,
+  "elapsed_s": 60.0,
+  "failures_by_type": {
+    "实体类": 1,
+    "概览类": 2,
+    "阶段类": 4
+  },
+  "total_by_type": {
+    "实体类": 12,
+    "数值类": 17,
+    "概览类": 14,
+    "阶段类": 7
+  },
+  "score_stats": {
+    "top_min": 6.4703,
+    "top_median": 8.0415,
+    "margin_min": 0.0077,
+    "margin_p25": 0.0671,
+    "margin_median": 0.1324,
+    "margin_p75": 0.3653,
+    "margin_max": 1.0867
+  },
+  "failures": [
+    {
+      "id": "E01",
+      "type": "实体类",
+      "gold_pages": [
+        1
+      ],
+      "returned_pages": [
+        11,
+        22,
+        9
+      ]
+    },
+    {
+      "id": "O01",
+      "type": "概览类",
+      "gold_pages": [
+        5
+      ],
+      "returned_pages": [
+        31,
+        40,
+        3
+      ]
+    },
+    {
+      "id": "O13",
+      "type": "概览类",
+      "gold_pages": [
+        31
+      ],
+      "returned_pages": [
+        32,
+        17,
+        30
+      ]
+    },
+    {
+      "id": "S02",
+      "type": "阶段类",
+      "gold_pages": [
+        15
+      ],
+      "returned_pages": [
+        18,
+        3,
+        17
+      ]
+    },
+    {
+      "id": "S03",
+      "type": "阶段类",
+      "gold_pages": [
+        15
+      ],
+      "returned_pages": [
+        19,
+        3,
+        4
+      ]
+    },
+    {
+      "id": "S04",
+      "type": "阶段类",
+      "gold_pages": [
+        15
+      ],
+      "returned_pages": [
+        6,
+        4,
+        19
+      ]
+    },
+    {
+      "id": "S05",
+      "type": "阶段类",
+      "gold_pages": [
+        15
+      ],
+      "returned_pages": [
+        6,
+        4,
+        36
+      ]
+    }
+  ],
+  "index": {
+    "chunks": 87,
+    "dir": "D:\\1008\\Enterprise-Agentic-RAG-Platform\\working\\_idx\\05c78af1"
+  }
+}

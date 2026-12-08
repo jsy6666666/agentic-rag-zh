@@ -1,0 +1,137 @@
+{
+  "label": "digital2025_c400",
+  "config": {
+    "top_k": 3,
+    "CONSENSUS_PROTECT": "1",
+    "CONSENSUS_TOP_N": "2",
+    "ANCHOR_SKIP_ADJACENT": "1",
+    "RERANK_CONFIDENT_SCORE": "2.0",
+    "RERANK_CONFIDENT_MARGIN": "",
+    "pdf": "信通院-中国数字经济发展研究报告2025.pdf",
+    "qa": "qa_digital2025.json",
+    "BM25_ANCHOR_SCORE": "2.0"
+  },
+  "n": 50,
+  "hit_at_1": 35,
+  "hit_at_1_rate": 0.7,
+  "hit_at_2": 42,
+  "hit_at_2_rate": 0.84,
+  "hit_at_3": 43,
+  "hit_at_3_rate": 0.86,
+  "mrr": 0.7767,
+  "gate_on": 49,
+  "gate_on_rate": 0.98,
+  "elapsed_s": 76.8,
+  "failures_by_type": {
+    "实体类": 1,
+    "数值类": 1,
+    "概览类": 5
+  },
+  "total_by_type": {
+    "实体类": 12,
+    "数值类": 17,
+    "概览类": 14,
+    "阶段类": 7
+  },
+  "score_stats": {
+    "top_min": 5.5924,
+    "top_median": 8.2584,
+    "margin_min": 0.0015,
+    "margin_p25": 0.0698,
+    "margin_median": 0.1682,
+    "margin_p75": 0.3273,
+    "margin_max": 1.1653
+  },
+  "failures": [
+    {
+      "id": "E01",
+      "type": "实体类",
+      "gold_pages": [
+        1
+      ],
+      "returned_pages": [
+        29,
+        4,
+        44
+      ]
+    },
+    {
+      "id": "N02",
+      "type": "数值类",
+      "gold_pages": [
+        9
+      ],
+      "returned_pages": [
+        3,
+        10,
+        36
+      ]
+    },
+    {
+      "id": "O01",
+      "type": "概览类",
+      "gold_pages": [
+        5
+      ],
+      "returned_pages": [
+        7,
+        27,
+        40
+      ]
+    },
+    {
+      "id": "O02",
+      "type": "概览类",
+      "gold_pages": [
+        7
+      ],
+      "returned_pages": [
+        38,
+        45,
+        3
+      ]
+    },
+    {
+      "id": "O03",
+      "type": "概览类",
+      "gold_pages": [
+        22
+      ],
+      "returned_pages": [
+        5,
+        30,
+        55
+      ]
+    },
+    {
+      "id": "O06",
+      "type": "概览类",
+      "gold_pages": [
+        50
+      ],
+      "returned_pages": [
+        5,
+        4,
+        8
+      ]
+    },
+    {
+      "id": "O07",
+      "type": "概览类",
+      "gold_pages": [
+        42,
+        43,
+        44
+      ],
+      "returned_pages": [
+        45,
+        41,
+        53
+      ]
+    }
+  ],
+  "index": {
+    "chunks": 112,
+    "dir": "D:\\1008\\Enterprise-Agentic-RAG-Platform\\working\\_idx\\9694e614"
+  }
+}

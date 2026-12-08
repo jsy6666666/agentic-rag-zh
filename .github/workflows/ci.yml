@@ -1,0 +1,88 @@
+name: CI
+
+# 快速门：任何 push / PR 都跑，5 分钟内出结果，且不依赖 PDF 语料。
+#
+# 为什么把评测挪走
+#   仓库不提交 PDF（data/ 在 .gitignore 里，单份 2~4MB），所以任何需要语料的
+#   步骤在 CI 里都无从执行。真正的 RAGAs 评测放在 evaluate.yml，手动触发。
+#
+# 这里检查的是「改坏了能立刻发现」的东西：
+#   · 语法能否通过编译
+#   · compose 文件是否合法
+#   · 代码读的开关有没有真的传进容器（静默失效的重灾区）
+#   · 三份题库的结构是否还完整
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static:
+    name: 语法 · 配置 · 题库
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      # 只做编译，不 import，因此不需要 faiss / torch / 模型权重
+      - name: 全量语法检查
+        run: python -m compileall -q app embeddings ingestion vectorstore evaluation
+
+      - name: docker-compose 语法检查
+        run: docker compose -f docker-compose.yml config -q
+
+      - name: 配置漂移检查（代码开关 vs compose）
+        run: python evaluation/check_config_drift.py
+
+      - name: 题库结构检查
+        run: |
+          python - <<'PY'
+          import glob, json, sys
+
+          files = sorted(glob.glob("evaluation/qa_*.json"))
+          if not files:
+              print("FAIL: 没有找到任何题库")
+              sys.exit(1)
+
+          problems = []
+          total = 0
+          for path in files:
+              data = json.load(open(path, encoding="utf-8"))
+              items = data.get("items", [])
+              total += len(items)
+
+              ids = [item["id"] for item in items]
+              if len(ids) != len(set(ids)):
+                  dup = sorted({i for i in ids if ids.count(i) > 1})
+                  problems.append(f"{path}: 重复 id {dup}")
+
+              for item in items:
+                  if not item.get("evidence_pages") and not item.get("pdf_page"):
+                      problems.append(f"{path}: {item['id']} 缺金标页码")
+                  if not item.get("question", "").strip():
+                      problems.append(f"{path}: {item['id']} 问题为空")
+
+              print(f"  {path}: {len(items)} 题")
+
+          print(f"合计 {len(files)} 份题库 / {total} 题")
+          if problems:
+              print("FAIL:")
+              for p in problems:
+                  print("  " + p)
+              sys.exit(1)
+          print("PASS: 题库结构完整")
+          PY

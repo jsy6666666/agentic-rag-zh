@@ -1,0 +1,364 @@
+{
+  "label": "v2x2025_noanchor",
+  "config": {
+    "top_k": 3,
+    "CONSENSUS_PROTECT": "0",
+    "CONSENSUS_TOP_N": "2",
+    "ANCHOR_SKIP_ADJACENT": "0",
+    "RERANK_CONFIDENT_SCORE": "2.0",
+    "RERANK_CONFIDENT_MARGIN": "",
+    "pdf": "信通院-智能网联汽车车联网蓝皮书2025.pdf",
+    "qa": "qa_v2x2025.json",
+    "BM25_ANCHOR_SCORE": "999"
+  },
+  "n": 50,
+  "hit_at_1": 8,
+  "hit_at_1_rate": 0.16,
+  "hit_at_2": 17,
+  "hit_at_2_rate": 0.34,
+  "hit_at_3": 24,
+  "hit_at_3_rate": 0.48,
+  "mrr": 0.2967,
+  "gate_on": 28,
+  "gate_on_rate": 0.56,
+  "elapsed_s": 79.9,
+  "failures_by_type": {
+    "实体类": 7,
+    "数值类": 5,
+    "概览类": 9,
+    "阶段类": 5
+  },
+  "total_by_type": {
+    "实体类": 12,
+    "数值类": 17,
+    "概览类": 14,
+    "阶段类": 7
+  },
+  "score_stats": {
+    "top_min": 5.524,
+    "top_median": 7.2699,
+    "margin_min": 0.0063,
+    "margin_p25": 0.0674,
+    "margin_median": 0.1601,
+    "margin_p75": 0.3848,
+    "margin_max": 1.3312
+  },
+  "failures": [
+    {
+      "id": "E01",
+      "type": "实体类",
+      "gold_pages": [
+        1
+      ],
+      "returned_pages": [
+        38,
+        3,
+        29
+      ]
+    },
+    {
+      "id": "E03",
+      "type": "实体类",
+      "gold_pages": [
+        7
+      ],
+      "returned_pages": [
+        8,
+        26,
+        19
+      ]
+    },
+    {
+      "id": "E06",
+      "type": "实体类",
+      "gold_pages": [
+        12
+      ],
+      "returned_pages": [
+        14,
+        20,
+        28
+      ]
+    },
+    {
+      "id": "E07",
+      "type": "实体类",
+      "gold_pages": [
+        13
+      ],
+      "returned_pages": [
+        16,
+        15,
+        29
+      ]
+    },
+    {
+      "id": "E08",
+      "type": "实体类",
+      "gold_pages": [
+        14
+      ],
+      "returned_pages": [
+        10,
+        9,
+        20
+      ]
+    },
+    {
+      "id": "E09",
+      "type": "实体类",
+      "gold_pages": [
+        14
+      ],
+      "returned_pages": [
+        22,
+        36,
+        43
+      ]
+    },
+    {
+      "id": "E10",
+      "type": "实体类",
+      "gold_pages": [
+        15
+      ],
+      "returned_pages": [
+        41,
+        26,
+        16
+      ]
+    },
+    {
+      "id": "N03",
+      "type": "数值类",
+      "gold_pages": [
+        22
+      ],
+      "returned_pages": [
+        19,
+        9,
+        7
+      ]
+    },
+    {
+      "id": "N06",
+      "type": "数值类",
+      "gold_pages": [
+        37
+      ],
+      "returned_pages": [
+        26,
+        15,
+        25
+      ]
+    },
+    {
+      "id": "N09",
+      "type": "数值类",
+      "gold_pages": [
+        27
+      ],
+      "returned_pages": [
+        22,
+        36,
+        31
+      ]
+    },
+    {
+      "id": "N13",
+      "type": "数值类",
+      "gold_pages": [
+        31
+      ],
+      "returned_pages": [
+        4,
+        3,
+        38
+      ]
+    },
+    {
+      "id": "N14",
+      "type": "数值类",
+      "gold_pages": [
+        9
+      ],
+      "returned_pages": [
+        20,
+        22,
+        29
+      ]
+    },
+    {
+      "id": "O01",
+      "type": "概览类",
+      "gold_pages": [
+        5
+      ],
+      "returned_pages": [
+        31,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "O02",
+      "type": "概览类",
+      "gold_pages": [
+        24
+      ],
+      "returned_pages": [
+        3,
+        25,
+        40
+      ]
+    },
+    {
+      "id": "O03",
+      "type": "概览类",
+      "gold_pages": [
+        6
+      ],
+      "returned_pages": [
+        3,
+        20,
+        30
+      ]
+    },
+    {
+      "id": "O04",
+      "type": "概览类",
+      "gold_pages": [
+        15
+      ],
+      "returned_pages": [
+        9,
+        14,
+        10
+      ]
+    },
+    {
+      "id": "O07",
+      "type": "概览类",
+      "gold_pages": [
+        30
+      ],
+      "returned_pages": [
+        4,
+        3,
+        20
+      ]
+    },
+    {
+      "id": "O10",
+      "type": "概览类",
+      "gold_pages": [
+        28
+      ],
+      "returned_pages": [
+        2,
+        20,
+        25
+      ]
+    },
+    {
+      "id": "O11",
+      "type": "概览类",
+      "gold_pages": [
+        11
+      ],
+      "returned_pages": [
+        19,
+        10,
+        20
+      ]
+    },
+    {
+      "id": "O12",
+      "type": "概览类",
+      "gold_pages": [
+        27
+      ],
+      "returned_pages": [
+        3,
+        20,
+        22
+      ]
+    },
+    {
+      "id": "O13",
+      "type": "概览类",
+      "gold_pages": [
+        31
+      ],
+      "returned_pages": [
+        4,
+        32,
+        22
+      ]
+    },
+    {
+      "id": "S01",
+      "type": "阶段类",
+      "gold_pages": [
+        15
+      ],
+      "returned_pages": [
+        4,
+        32,
+        3
+      ]
+    },
+    {
+      "id": "S02",
+      "type": "阶段类",
+      "gold_pages": [
+        15
+      ],
+      "returned_pages": [
+        4,
+        3,
+        32
+      ]
+    },
+    {
+      "id": "S04",
+      "type": "阶段类",
+      "gold_pages": [
+        15
+      ],
+      "returned_pages": [
+        4,
+        9,
+        32
+      ]
+    },
+    {
+      "id": "S05",
+      "type": "阶段类",
+      "gold_pages": [
+        15
+      ],
+      "returned_pages": [
+        4,
+        32,
+        18
+      ]
+    },
+    {
+      "id": "S07",
+      "type": "阶段类",
+      "gold_pages": [
+        3
+      ],
+      "returned_pages": [
+        10,
+        20,
+        34
+      ]
+    }
+  ],
+  "index": {
+    "chunks": 45,
+    "dir": "D:\\1008\\Enterprise-Agentic-RAG-Platform\\working\\_idx\\22fc9e89"
+  }
+}
