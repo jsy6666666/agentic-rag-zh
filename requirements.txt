@@ -1,7 +1,6 @@
 # ── Core RAG & LLM ──────────────────────────────────────────
 langchain==0.3.25
 langchain-community==0.3.23
-langchain-huggingface==0.1.2
 langchain-ollama==0.3.2
 langgraph==0.4.1
 
@@ -9,13 +8,13 @@ langgraph==0.4.1
 sentence-transformers==3.4.1        # BGE-M3 embeddings
 faiss-cpu==1.9.0
 rank_bm25==0.2.2                    # hybrid BM25 search
+jieba==0.42.1                       # Chinese/English BM25 tokenization
 
 # ── Reranking ────────────────────────────────────────────────
 # cross-encoder is part of sentence-transformers above
 
 # ── Document Loading ─────────────────────────────────────────
-pypdf==5.4.0
-unstructured==0.17.2
+pypdf==5.4.0                        # required by PyPDFLoader
 
 # ── API Layer ────────────────────────────────────────────────
 fastapi==0.115.12

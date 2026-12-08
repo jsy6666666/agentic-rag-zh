@@ -16,21 +16,47 @@ Run locally:
 
 from __future__ import annotations
 import json
+import os
 import time
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import List, Optional
 
 from fastapi import FastAPI, File, UploadFile, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from langchain_core.messages import AIMessage, BaseMessage, HumanMessage
 from loguru import logger
 from pydantic import BaseModel
 
 from app.agent import ask
 from ingestion.ingest import load_pdfs
-from vectorstore.store import build_index
+from vectorstore.store import add_to_index
 
 
 # ── App setup ────────────────────────────────────────────────────────────────
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """
+    Warm up the models at startup.
+
+    Loading bge-m3 takes ~25 s on CPU. Doing it here means the first /ingest or
+    /query does not have to pay that cost inside its own request timeout.
+    Disable with WARMUP_ON_START=0.
+    """
+    if os.getenv("WARMUP_ON_START", "1").lower() in ("1", "true", "yes"):
+        from embeddings.embedder import get_embedder, get_reranker
+
+        t0 = time.time()
+        logger.info("Warming up models …")
+        try:
+            get_embedder()
+            get_reranker()
+            logger.success(f"Models ready in {time.time() - t0:.1f}s")
+        except Exception:
+            logger.exception("Model warm-up failed — first request will be slow")
+    yield
+
 
 app = FastAPI(
     title="Agentic RAG Document Assistant",
@@ -40,6 +66,7 @@ app = FastAPI(
         "and Corrective RAG (query rewriting + web fallback)."
     ),
     version="2.0.0",
+    lifespan=lifespan,
 )
 
 app.add_middleware(
@@ -75,6 +102,29 @@ class QueryResponse(BaseModel):
     latency_ms:    int
 
 
+def _history_to_messages(history: Optional[List[dict]]) -> List[BaseMessage]:
+    """
+    Rebuild LangChain messages from the frontend's [{"role", "content"}] list.
+
+    Without this the agent only ever sees the current question, so follow-ups
+    such as "那第二条呢" have no antecedent to resolve against.
+    """
+    messages: List[BaseMessage] = []
+    for item in history or []:
+        if not isinstance(item, dict):
+            continue
+        content = str(item.get("content") or "").strip()
+        if not content:
+            continue
+        role = str(item.get("role") or "").strip().lower()
+        messages.append(
+            AIMessage(content=content)
+            if role in ("assistant", "ai")
+            else HumanMessage(content=content)
+        )
+    return messages
+
+
 # ── Routes ───────────────────────────────────────────────────────────────────
 
 @app.get("/health")
@@ -84,29 +134,47 @@ def health():
 
 
 @app.post("/ingest")
-async def ingest(file: UploadFile = File(...)):
+def ingest(file: UploadFile = File(...)):
     """
     Upload a PDF and add it to the vector index.
-    Existing index is rebuilt to include the new document.
+
+    Declared as a sync endpoint on purpose: FastAPI runs sync handlers in a
+    worker thread, so a slow ingest does not freeze /health and /query for
+    every other client. New chunks are appended incrementally — documents
+    already in the index are not re-embedded.
     """
-    if not file.filename.endswith(".pdf"):
+    t0 = time.time()
+
+    if not file.filename.lower().endswith(".pdf"):
         raise HTTPException(status_code=400, detail="Only PDF files are supported.")
 
-    dest = DATA_DIR / file.filename
-    content = await file.read()
+    dest = DATA_DIR / Path(file.filename).name
+    content = file.file.read()
     dest.write_bytes(content)
-    logger.info(f"Saved uploaded file: {dest}")
+    logger.info(f"Saved uploaded file: {dest} ({len(content) / 1024:.0f} KB)")
 
     try:
+        t = time.time()
         chunks, metas = load_pdfs(DATA_DIR)
-        build_index(chunks, metas)
+        logger.info(f"[ingest] parsed {len(chunks)} chunk(s) in {time.time() - t:.1f}s")
+
+        t = time.time()
+        stats = add_to_index(chunks, metas)
+        logger.info(f"[ingest] indexed in {time.time() - t:.1f}s → {stats}")
     except Exception as e:
+        logger.exception("Ingestion failed with full traceback")
         raise HTTPException(status_code=500, detail=f"Ingestion failed: {e}")
 
+    elapsed = int((time.time() - t0) * 1000)
+    logger.success(f"[ingest] {file.filename} done in {elapsed} ms")
+
     return {
-        "status":    "indexed",
-        "filename":  file.filename,
-        "chunks":    len(chunks),
+        "status":   "indexed",
+        "filename": file.filename,
+        "chunks":   stats["total"],
+        "added":    stats["added"],
+        "skipped":  stats["skipped"],
+        "elapsed_ms": elapsed,
     }
 
 
@@ -123,14 +191,14 @@ def query(req: QueryRequest):
     """
     t0 = time.time()
     try:
-        result = ask(req.question)
+        result = ask(req.question, _history_to_messages(req.history))
     except FileNotFoundError:
         raise HTTPException(
             status_code=404,
             detail="No index found. Upload a PDF via POST /ingest first."
         )
     except Exception as e:
-        logger.error(f"Query failed: {e}")
+        logger.exception("Query failed with full traceback")
         raise HTTPException(status_code=500, detail=str(e))
 
     latency = int((time.time() - t0) * 1000)

@@ -15,6 +15,19 @@ services:
       - TAVILY_API_KEY=${TAVILY_API_KEY}
       - OLLAMA_MODEL=${OLLAMA_MODEL:-llama3.2}
       - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      # ── 检索/生成算法开关 ──────────────────────────────────
+      # 与 vectorstore/store.py、app/agent.py 里的 os.getenv 一一对应；
+      # 漏传一项，容器内调它就会静默失效（evaluation/check_config_drift.py 会拦）
+      - RERANK_CONFIDENT_SCORE=${RERANK_CONFIDENT_SCORE:-2.0}
+      - RERANK_CONFIDENT_MARGIN=${RERANK_CONFIDENT_MARGIN:-0.0}
+      - BM25_ANCHOR_SCORE=${BM25_ANCHOR_SCORE:-2.0}
+      - BM25_ANCHOR_RATIO=${BM25_ANCHOR_RATIO:-1.25}
+      - BM25_ANCHOR_MARGIN=${BM25_ANCHOR_MARGIN:-0.25}
+      - CONSENSUS_PROTECT=${CONSENSUS_PROTECT:-1}
+      - CONSENSUS_TOP_N=${CONSENSUS_TOP_N:-2}
+      - ANCHOR_SKIP_ADJACENT=${ANCHOR_SKIP_ADJACENT:-1}
+      - ANCHOR_NEIGHBOR_PAGES=${ANCHOR_NEIGHBOR_PAGES:-1}
+      - GATE_ENDORSE_TOP_N=${GATE_ENDORSE_TOP_N:-5}
     healthcheck:
       test: ["CMD", "python", "-c",
              "import httpx; httpx.get('http://localhost:8000/health').raise_for_status()"]

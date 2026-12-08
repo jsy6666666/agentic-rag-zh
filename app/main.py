@@ -7,12 +7,17 @@ Run separately:  streamlit run app/main.py
 """
 
 import os
+import time
 
 import httpx
 import streamlit as st
 
 # When running via docker-compose the UI container sets API_BASE=http://api:8000
 API_BASE = os.getenv("API_BASE", "http://localhost:8000")
+
+# Indexing a document means embedding every chunk on CPU (~0.7 s/chunk).
+# The first call also loads bge-m3 (~25 s). 120 s was not enough.
+INGEST_TIMEOUT = float(os.getenv("INGEST_TIMEOUT", "600"))
 
 st.set_page_config(
     page_title="Agentic RAG Assistant",
@@ -28,17 +33,38 @@ with st.sidebar:
     st.header("Upload Documents")
     uploaded = st.file_uploader("Choose a PDF", type="pdf")
     if uploaded and st.button("Index Document"):
+        t0 = time.time()
+        resp = None
         with st.spinner("Ingesting and indexing …"):
-            resp = httpx.post(
-                f"{API_BASE}/ingest",
-                files={"file": (uploaded.name, uploaded.getvalue(), "application/pdf")},
-                timeout=120,
-            )
-        if resp.status_code == 200:
-            data = resp.json()
-            st.success(f"Indexed {data['chunks']} chunks from {data['filename']}")
-        else:
-            st.error(f"Error: {resp.text}")
+            try:
+                resp = httpx.post(
+                    f"{API_BASE}/ingest",
+                    files={"file": (uploaded.name, uploaded.getvalue(), "application/pdf")},
+                    timeout=INGEST_TIMEOUT,
+                    trust_env=False,
+                )
+            except httpx.ConnectError:
+                st.error("Cannot reach API. Start it with: uvicorn app.api:app --port 8000")
+            except httpx.TimeoutException:
+                st.error(
+                    f"请求超过 {INGEST_TIMEOUT:.0f} 秒仍未返回。服务端可能仍在后台处理，"
+                    "稍后可直接提问；若反复超时请查看 API 日志。"
+                )
+        if resp is not None:
+            if resp.status_code == 200:
+                data = resp.json()
+                added = data.get("added", data.get("chunks", 0))
+                st.success(
+                    f"新增 {added} 个分块，索引共 {data['chunks']} 个分块"
+                    f"（{time.time() - t0:.0f} 秒）· {data['filename']}"
+                )
+            else:
+                try:
+                    body = resp.json()
+                    err = body.get("detail", body)
+                except ValueError:
+                    err = resp.text.strip() or "(API 返回了空响应)"
+                st.error(f"Error (HTTP {resp.status_code}): {err}")
 
     st.divider()
     st.header("RAGAs Scores")
@@ -88,6 +114,7 @@ if prompt := st.chat_input("Ask a question about your documents …"):
                         ],
                     },
                     timeout=120,
+                    trust_env=False,
                 )
                 if resp.status_code == 200:
                     data = resp.json()
@@ -114,7 +141,12 @@ if prompt := st.chat_input("Ask a question about your documents …"):
                         },
                     })
                 else:
-                    err = resp.json().get("detail", resp.text)
-                    st.error(f"API error: {err}")
+                    try:
+                        body = resp.json()
+                        err = body.get("detail", body)
+                    except ValueError:
+                        err = resp.text.strip() or "(API 返回了空响应)"
+
+                    st.error(f"API error (HTTP {resp.status_code}): {err}")
             except httpx.ConnectError:
                 st.error("Cannot reach API. Start it with: uvicorn app.api:app --port 8000")
