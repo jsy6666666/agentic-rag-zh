@@ -1,26 +1,26 @@
-name: RAG Evaluation (manual)
+name: Retrieval Benchmark (manual)
 
 # 为什么改成手动触发
-#   评测需要三样东西：PDF 语料、Ollama 权重、embedding 模型（bge-m3 约 2.3GB）。
+#   评测需要两样东西：PDF 语料 + bge-m3 权重（约 2.3 GB）。
 #   语料不进仓库（data/ 在 .gitignore 里），所以 push 触发时它必然跑不起来；
 #   而一个每次都红的 workflow 会让人彻底忽略 CI。真正的快速门在 ci.yml。
 #
 # 手动跑的方式
-#   1. 本地把语料放到 data/（或 data/corpus/）并提交到你的 fork
+#   1. 本地把语料放到 data/ 或 data/corpus/ 并提交到你的 fork
 #   2. Actions → 本 workflow → Run workflow
 #   若检测不到任何 PDF，job 会明确 skip，而不是 fail。
+#
+# 评测内容
+#   跑 evaluation/bench_retrieval.py（50 题中文检索基准，qa_scene2026.json），
+#   输出 Hit@1 / Hit@2 / Hit@3 / MRR。只测检索层，不调 LLM，因此不需要 Ollama。
 
 on:
   workflow_dispatch:
     inputs:
-      min_faithfulness:
-        description: "faithfulness 下限（低于此值判定失败）。RAGAs 指标对中文语料参考价值有限，默认只作崩溃兜底"
+      min_hit_at_1:
+        description: "Hit@1 下限（低于此值判定失败）。本地基线约 0.80，默认留出容错"
         required: false
-        default: "0.50"
-      model:
-        description: "Ollama 模型"
-        required: false
-        default: "llama3.2:1b"
+        default: "0.70"
 
 concurrency:
   group: eval-${{ github.ref }}
@@ -51,7 +51,7 @@ jobs:
           fi
 
   evaluate:
-    name: 建索引 · 跑 RAGAs
+    name: 建索引 · 跑检索基准
     needs: probe
     if: needs.probe.outputs.has_corpus == 'true'
     runs-on: ubuntu-latest
@@ -70,56 +70,66 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Install and start Ollama
+      # ingest.py 只 glob data/ 根目录（ingestion/ingest.py:42），不递归 corpus/。
+      # 而 probe 用 find 递归计数，两者口径不一致，所以这里先把语料摊平到根目录。
+      - name: Flatten corpus into data/
         run: |
-          curl -fsSL https://ollama.com/install.sh | sh
-          ollama serve &
-          for i in $(seq 1 30); do
-            if curl -sf http://localhost:11434/api/tags > /dev/null; then break; fi
-            sleep 2
-          done
-          ollama pull "${{ inputs.model }}"
+          if [ -d data/corpus ]; then
+            found=$(find data/corpus -maxdepth 1 -name '*.pdf' | wc -l)
+            echo "corpus/ 下有 $found 份 PDF，复制到 data/ 根目录"
+            cp -n data/corpus/*.pdf data/ 2>/dev/null || true
+          fi
+          echo "data/ 根目录现有 PDF："
+          ls -1 data/*.pdf 2>/dev/null || echo "（无）"
 
       - name: Build index
         env:
-          OLLAMA_MODEL: ${{ inputs.model }}
+          EMBED_ALLOW_DOWNLOAD: "1"
         run: python -m ingestion.ingest
 
-      - name: Run RAGAs evaluation
+      - name: Run retrieval benchmark
         env:
-          OLLAMA_MODEL: ${{ inputs.model }}
-          TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
           EMBED_ALLOW_DOWNLOAD: "1"
-        run: python -m evaluation.evaluate
+        run: python -m evaluation.bench_retrieval --label ci
 
       - name: Quality gate
         env:
-          MIN_FAITHFULNESS: ${{ inputs.min_faithfulness }}
+          MIN_HIT_AT_1: ${{ inputs.min_hit_at_1 }}
         run: |
           python - <<'PY'
           import json, os, sys
 
-          scores = json.load(open("evaluation/latest_scores.json", encoding="utf-8"))
-          floor = float(os.environ.get("MIN_FAITHFULNESS", "0.50"))
-          faith = float(scores.get("faithfulness", 0.0))
+          rep = json.load(open("evaluation/bench_ci.json", encoding="utf-8"))
+          floor = float(os.environ.get("MIN_HIT_AT_1", "0.70"))
 
-          print("RAGAs 结果：")
-          for k, v in scores.items():
-              print(f"  {k:<25} {v}")
-          print(f"\nfaithfulness = {faith:.4f}，下限 = {floor:.2f}")
+          print("检索基准结果：")
+          print(f"  题数        {rep['n']}")
+          print(f"  Hit@1       {rep['hit_at_1_rate']:.1%}")
+          print(f"  Hit@2       {rep['hit_at_2_rate']:.1%}")
+          print(f"  Hit@3       {rep['hit_at_3_rate']:.1%}")
+          print(f"  MRR         {rep['mrr']:.4f}")
+          print(f"  门限命中率   {rep['gate_on_rate']:.1%}")
 
-          # 说明：RAGAs 的这四项指标是按英文语义设计的，用在中文语料上数值偏低、
-          # 波动大，数值本身不能当质量目标。这里只拦「整体崩坏」，不拦正常波动。
-          if faith < floor:
-              print("FAIL: faithfulness 低于下限，可能是检索或生成链路断了")
+          if rep.get("failures"):
+              print(f"\n未命中题目（共 {len(rep['failures'])} 条，列前 5 条）：")
+              for f in rep["failures"][:5]:
+                  print(f"  {f['id']:<4} 金标页={f['gold_pages']} 返回={f['returned_pages']}")
+
+          h1 = float(rep["hit_at_1_rate"])
+          print(f"\nHit@1 = {h1:.4f}，下限 = {floor:.2f}")
+
+          # 说明：这门限只拦「检索链路整体崩坏」（例如索引没建成、模型没加载、
+          # 语料与题库对不上导致全错），不是质量目标。调优时看绝对值即可。
+          if h1 < floor:
+              print("FAIL: Hit@1 低于下限，检查索引是否建成、语料是否与题库对应")
               sys.exit(1)
-          print("PASS: 未出现整体崩坏")
+          print("PASS: 检索链路正常")
           PY
 
-      - name: Upload scores
+      - name: Upload benchmark result
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ragas-scores
-          path: evaluation/latest_scores.json
+          name: retrieval-benchmark
+          path: evaluation/bench_ci.json
           if-no-files-found: warn

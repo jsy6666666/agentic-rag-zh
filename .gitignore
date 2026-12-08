@@ -1,29 +1,74 @@
-# Python
-__pycache__/
-*.pyc
-*.pkl
-# Models (too large for GitHub)
-models/
-# FAISS indexes
-*.index
-# OS
-.DS_Store
-Thumbs.db
-# Secrets — never commit
+# ── Secrets / credentials (never commit) ─────────────────────
 .env
-# Auto-generated vector index
-vectorstore/index/
-# Virtual environment
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+secrets/
+credentials*.json
+service-account*.json
+
+# ── Local databases ──────────────────────────────────────────
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# ── Python runtime / build artifacts ─────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+*.egg
+.eggs/
+build/
+dist/
+pip-wheel-metadata/
 .venv/
 venv/
+env/
+ENV/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.coverage
+.coverage.*
+htmlcov/
+*.log
 
-# Documents (large PDFs stay local)
+# ── Model weights & embedding/index caches (large, reproducible)
+models/
+.cache/
+*_cache.json
+*.pkl
+*.index
+*.faiss
+*.bin
+*.pt
+*.safetensors
+*.onnx
+vectorstore/index/
+
+# ── Runtime data & generated output ──────────────────────────
 data/
 output/
 working/
+temp/
+tmp/
+*.pdf
 
-# IDE
+# ── IDE / editor ─────────────────────────────────────────────
 .idea/
+.vscode/
 
-# Local workspace memory (personal notes, never upload)
+# ── Local agent workspace (personal notes, never upload) ─────
 .workbuddy/
+
+# ── OS junk ──────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini

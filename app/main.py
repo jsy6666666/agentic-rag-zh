@@ -66,16 +66,6 @@ with st.sidebar:
                     err = resp.text.strip() or "(API 返回了空响应)"
                 st.error(f"Error (HTTP {resp.status_code}): {err}")
 
-    st.divider()
-    st.header("RAGAs Scores")
-    if st.button("Load Latest Scores"):
-        resp = httpx.get(f"{API_BASE}/metrics", timeout=10)
-        scores = resp.json()
-        if "detail" not in scores:
-            for k, v in scores.items():
-                st.metric(k.replace("_", " ").title(), f"{v:.3f}")
-        else:
-            st.info(scores["detail"])
 
 # ── Chat history ──────────────────────────────────────────────────────────────
 if "messages" not in st.session_state:
